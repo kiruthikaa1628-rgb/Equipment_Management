@@ -36,7 +36,6 @@ export interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<{ user: User; profile: ProfileWithDepartment }>;
   signUpUser: (params: SignUpUserParams) => Promise<{ needsConfirmation: boolean }>;
   signUpDepartment: (params: SignUpDepartmentParams) => Promise<{ needsConfirmation: boolean }>;
-  resendConfirmation: (email: string) => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   updatePassword: (newPassword: string) => Promise<UserRole | null>;
   signOut: () => Promise<void>;
@@ -187,7 +186,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: normalizedEmail,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/`,
           data: {
             full_name: fullName.trim(),
             user_type: userType,
@@ -219,7 +217,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: normalizedEmail,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/`,
           data: {
             account_type: 'department',
             department_id: departmentId,
@@ -242,17 +239,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     []
   );
-
-  const resendConfirmation = useCallback(async (email: string) => {
-    const { error } = await supabase.auth.resend({
-      type: 'signup',
-      email: email.trim().toLowerCase(),
-      options: {
-        emailRedirectTo: `${window.location.origin}/`,
-      },
-    });
-    if (error) throw error;
-  }, []);
 
   const sendPasswordReset = useCallback(async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
@@ -306,7 +292,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signUpUser,
       signUpDepartment,
-      resendConfirmation,
       sendPasswordReset,
       updatePassword,
       signOut,
@@ -320,7 +305,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signUpUser,
       signUpDepartment,
-      resendConfirmation,
       sendPasswordReset,
       updatePassword,
       signOut,

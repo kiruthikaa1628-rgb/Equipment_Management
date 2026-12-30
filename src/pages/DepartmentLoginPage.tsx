@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Building2, CheckCircle2, Mail } from 'lucide-react';
+import { ArrowLeft, Building2 } from 'lucide-react';
 import { ConfigurationBanner } from '../components/shared/ConfigurationBanner';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -11,12 +11,7 @@ import { FullPageLoader } from '../components/ui/Spinner';
 import { toast } from '../components/ui/Toast';
 import { useAuth } from '../hooks/useAuth';
 import { fetchActiveDepartments } from '../lib/api';
-import {
-  EMAIL_NOT_CONFIRMED_MESSAGE,
-  getFriendlyErrorMessage,
-  INVALID_CREDENTIALS_MESSAGE,
-  isEmailNotConfirmedError,
-} from '../lib/errors';
+import { getFriendlyErrorMessage, INVALID_CREDENTIALS_MESSAGE } from '../lib/errors';
 import type { Department } from '../types/database';
 
 interface LocationState {
@@ -33,15 +28,7 @@ interface FieldErrors {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function DepartmentLoginPage() {
-  const {
-    session,
-    profile,
-    loading,
-    signIn,
-    signUpDepartment,
-    signOut,
-    resendConfirmation,
-  } = useAuth();
+  const { session, profile, loading, signIn, signUpDepartment, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const state = (location.state as LocationState | null) ?? null;
@@ -60,26 +47,21 @@ export function DepartmentLoginPage() {
   const [wrongPortalLink, setWrongPortalLink] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const [signupComplete, setSignupComplete] = useState(false);
-  const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
-  const [resending, setResending] = useState(false);
-
   useEffect(() => {
     let active = true;
-    const loadDepts = async () => {
-      setLoadingDepartments(true);
-      try {
-        const list = await fetchActiveDepartments();
+    setLoadingDepartments(true);
+    fetchActiveDepartments()
+      .then((list) => {
         if (active) setDepartments(list);
-      } catch (error) {
+      })
+      .catch((error) => {
         if (active) {
           toast.error(getFriendlyErrorMessage(error, 'Could not load departments list.'));
         }
-      } finally {
+      })
+      .finally(() => {
         if (active) setLoadingDepartments(false);
-      }
-    };
-    void loadDepts();
+      });
     return () => {
       active = false;
     };
@@ -102,12 +84,10 @@ export function DepartmentLoginPage() {
     setFieldErrors({});
     setFormError('');
     setWrongPortalLink(null);
-    setUnconfirmedEmail(null);
   };
 
   const switchMode = (nextMode: 'login' | 'signup') => {
     setMode(nextMode);
-    setSignupComplete(false);
     setPassword('');
     setConfirmPassword('');
     resetMessages();
@@ -152,12 +132,8 @@ export function DepartmentLoginPage() {
           : '/department';
       navigate(destination, { replace: true });
     } catch (error) {
-      if (isEmailNotConfirmedError(error)) {
-        setFormError(EMAIL_NOT_CONFIRMED_MESSAGE);
-        setUnconfirmedEmail(email.trim().toLowerCase());
-      } else {
-        setFormError(INVALID_CREDENTIALS_MESSAGE);
-      }
+      const msg = getFriendlyErrorMessage(error, INVALID_CREDENTIALS_MESSAGE);
+      setFormError(msg.includes('Confirm email') ? msg : INVALID_CREDENTIALS_MESSAGE);
     } finally {
       setSubmitting(false);
     }
@@ -199,12 +175,14 @@ export function DepartmentLoginPage() {
         password,
       });
 
-      if (result.needsConfirmation) {
-        setSignupComplete(true);
-        toast.success('Department account created! Please check your email to confirm.');
-      } else {
+      if (!result.needsConfirmation) {
         toast.success('Department account created! Welcome!');
         navigate('/department', { replace: true });
+      } else {
+        setMode('login');
+        setPassword('');
+        setConfirmPassword('');
+        toast.info('Account created. Turn off "Confirm email" in Supabase for instant sign-in.');
       }
     } catch (error) {
       setFormError(
@@ -212,19 +190,6 @@ export function DepartmentLoginPage() {
       );
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleResendConfirmation = async () => {
-    if (!unconfirmedEmail) return;
-    setResending(true);
-    try {
-      await resendConfirmation(unconfirmedEmail);
-      toast.success('Confirmation email sent. Please check your inbox and spam folder.');
-    } catch (error) {
-      toast.error(getFriendlyErrorMessage(error, 'Could not resend confirmation email.'));
-    } finally {
-      setResending(false);
     }
   };
 
@@ -258,185 +223,147 @@ export function DepartmentLoginPage() {
               </p>
             </div>
 
-            {signupComplete ? (
-              <div className="space-y-5 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                  <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
-                </div>
-                <div className="space-y-2">
-                  <h2 className="text-lg font-semibold text-slate-900">Confirm your email</h2>
-                  <p className="text-sm text-slate-600">
-                    Check your email and click the link to confirm your department account before logging in.
-                  </p>
-                </div>
-                <Button variant="primary" fullWidth onClick={() => switchMode('login')}>
-                  Return to Log in
-                </Button>
+            <div
+              role="tablist"
+              aria-label="Department log in or sign up"
+              className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'login'}
+                onClick={() => switchMode('login')}
+                className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
+                  mode === 'login'
+                    ? 'bg-white text-brand-700 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Log in
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'signup'}
+                onClick={() => switchMode('signup')}
+                className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
+                  mode === 'signup'
+                    ? 'bg-white text-brand-700 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Sign up
+              </button>
+            </div>
+
+            {summaryErrors.length > 0 && (
+              <div className="mb-5 space-y-3">
+                <ErrorSummary errors={summaryErrors} />
+                {wrongPortalLink && (
+                  <Link to={wrongPortalLink} className="block">
+                    <Button variant="secondary" fullWidth>
+                      Go to User Login
+                    </Button>
+                  </Link>
+                )}
               </div>
-            ) : (
-              <>
-                <div
-                  role="tablist"
-                  aria-label="Department log in or sign up"
-                  className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === 'login'}
-                    onClick={() => switchMode('login')}
-                    className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
-                      mode === 'login'
-                        ? 'bg-white text-brand-700 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
+            )}
+
+            {mode === 'login' ? (
+              <form onSubmit={handleLoginSubmit} noValidate className="space-y-4">
+                <Input
+                  label="Department email"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  placeholder="dept@ksrce.ac.in"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  error={fieldErrors.email}
+                  required
+                />
+
+                <Input
+                  label="Password"
+                  type="password"
+                  name="password"
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  error={fieldErrors.password}
+                  required
+                />
+
+                <div className="flex items-center justify-end">
+                  <Link
+                    to="/forgot-password"
+                    className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
                   >
-                    Log in
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === 'signup'}
-                    onClick={() => switchMode('signup')}
-                    className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
-                      mode === 'signup'
-                        ? 'bg-white text-brand-700 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Sign up
-                  </button>
+                    Forgot password?
+                  </Link>
                 </div>
 
-                {summaryErrors.length > 0 && (
-                  <div className="mb-5 space-y-3">
-                    <ErrorSummary errors={summaryErrors} />
-                    {wrongPortalLink && (
-                      <Link to={wrongPortalLink} className="block">
-                        <Button variant="secondary" fullWidth>
-                          Go to User Login
-                        </Button>
-                      </Link>
-                    )}
-                  </div>
-                )}
+                <Button type="submit" variant="primary" fullWidth size="lg" loading={submitting}>
+                  Log in
+                </Button>
+              </form>
+            ) : (
+              <form onSubmit={handleSignupSubmit} noValidate className="space-y-4">
+                <Select
+                  label="Department"
+                  name="departmentId"
+                  placeholder={
+                    loadingDepartments ? 'Loading departments...' : 'Select your department...'
+                  }
+                  options={departmentOptions}
+                  value={departmentId}
+                  onChange={(e) => setDepartmentId(e.target.value)}
+                  error={fieldErrors.departmentId}
+                  required
+                  disabled={loadingDepartments}
+                />
 
-                {unconfirmedEmail && (
-                  <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
-                    <p className="mb-3 text-sm text-amber-900">
-                      Need a new confirmation link for <strong>{unconfirmedEmail}</strong>?
-                    </p>
-                    <Button
-                      variant="outline"
-                      fullWidth
-                      loading={resending}
-                      leftIcon={<Mail className="h-4 w-4" />}
-                      onClick={handleResendConfirmation}
-                    >
-                      Resend confirmation email
-                    </Button>
-                  </div>
-                )}
+                <Input
+                  label="Department email"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  placeholder="cse.dept@ksrce.ac.in"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  error={fieldErrors.email}
+                  required
+                />
 
-                {mode === 'login' ? (
-                  <form onSubmit={handleLoginSubmit} noValidate className="space-y-4">
-                    <Input
-                      label="Department email"
-                      type="email"
-                      name="email"
-                      autoComplete="email"
-                      placeholder="dept@ksrce.ac.in"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      error={fieldErrors.email}
-                      required
-                    />
+                <Input
+                  label="Password"
+                  type="password"
+                  name="password"
+                  autoComplete="new-password"
+                  placeholder="At least 8 characters"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  error={fieldErrors.password}
+                  required
+                />
 
-                    <Input
-                      label="Password"
-                      type="password"
-                      name="password"
-                      autoComplete="current-password"
-                      placeholder="Enter your password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      error={fieldErrors.password}
-                      required
-                    />
+                <Input
+                  label="Confirm password"
+                  type="password"
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  placeholder="Re-enter your password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  error={fieldErrors.confirmPassword}
+                  required
+                />
 
-                    <div className="flex items-center justify-end">
-                      <Link
-                        to="/forgot-password"
-                        className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
-                      >
-                        Forgot password?
-                      </Link>
-                    </div>
-
-                    <Button type="submit" variant="primary" fullWidth size="lg" loading={submitting}>
-                      Log in
-                    </Button>
-                  </form>
-                ) : (
-                  <form onSubmit={handleSignupSubmit} noValidate className="space-y-4">
-                    <Select
-                      label="Department"
-                      name="departmentId"
-                      placeholder={
-                        loadingDepartments
-                          ? 'Loading departments...'
-                          : 'Select your department...'
-                      }
-                      options={departmentOptions}
-                      value={departmentId}
-                      onChange={(e) => setDepartmentId(e.target.value)}
-                      error={fieldErrors.departmentId}
-                      required
-                      disabled={loadingDepartments}
-                    />
-
-                    <Input
-                      label="Department email"
-                      type="email"
-                      name="email"
-                      autoComplete="email"
-                      placeholder="cse.dept@ksrce.ac.in"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      error={fieldErrors.email}
-                      required
-                    />
-
-                    <Input
-                      label="Password"
-                      type="password"
-                      name="password"
-                      autoComplete="new-password"
-                      placeholder="At least 8 characters"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      error={fieldErrors.password}
-                      required
-                    />
-
-                    <Input
-                      label="Confirm password"
-                      type="password"
-                      name="confirmPassword"
-                      autoComplete="new-password"
-                      placeholder="Re-enter your password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      error={fieldErrors.confirmPassword}
-                      required
-                    />
-
-                    <Button type="submit" variant="primary" fullWidth size="lg" loading={submitting}>
-                      Create department account
-                    </Button>
-                  </form>
-                )}
-              </>
+                <Button type="submit" variant="primary" fullWidth size="lg" loading={submitting}>
+                  Create account &amp; Sign in
+                </Button>
+              </form>
             )}
           </Card>
         </div>

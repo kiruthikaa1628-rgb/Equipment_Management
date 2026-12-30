@@ -6,14 +6,6 @@ interface SupabaseLikeError {
 
 export const DUPLICATE_CODE_MESSAGE = 'This equipment code is already in use.';
 export const INVALID_CREDENTIALS_MESSAGE = 'Email or password is incorrect.';
-export const EMAIL_NOT_CONFIRMED_MESSAGE =
-  'Your email address has not been confirmed yet. Please check your inbox and click the confirmation link before logging in.';
-
-export function isEmailNotConfirmedError(error: unknown): boolean {
-  if (!error || typeof error !== 'object') return false;
-  const msg = String((error as SupabaseLikeError).message ?? '').toLowerCase();
-  return msg.includes('email not confirmed');
-}
 
 export function getFriendlyErrorMessage(
   error: unknown,
@@ -82,7 +74,7 @@ function mapErrorText(message: string, fallback: string): string {
   }
 
   if (lower.includes('email not confirmed')) {
-    return EMAIL_NOT_CONFIRMED_MESSAGE;
+    return 'Email confirmation is enabled in Supabase. Please turn OFF "Confirm email" in Supabase Authentication > Providers > Email.';
   }
 
   if (lower.includes('invalid login credentials')) {
