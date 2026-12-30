@@ -83,8 +83,59 @@ export async function fetchProfileById(userId: string): Promise<ProfileWithDepar
     .eq('id', userId)
     .maybeSingle();
 
-  if (error) throw error;
-  return (data as ProfileWithDepartment | null) ?? null;
+  if (!error) {
+    return (data as ProfileWithDepartment | null) ?? null;
+  }
+
+  // Fallback for projects still on 0002 schema before 0003_booking_and_fines.sql is run
+  const { data: basicData, error: basicError } = await supabase
+    .from('profiles')
+    .select(
+      `
+      id,
+      full_name,
+      email,
+      role,
+      user_type,
+      department_id,
+      created_at,
+      department:departments!profiles_department_id_fkey (
+        id,
+        name,
+        code,
+        is_active
+      )
+    `
+    )
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (basicError) throw basicError;
+  if (!basicData) return null;
+
+  const raw = basicData as unknown as {
+    id: string;
+    full_name: string;
+    email: string;
+    role: 'user' | 'department';
+    user_type: 'student' | 'staff' | null;
+    department_id: string;
+    created_at: string;
+    department: { id: string; name: string; code: string; is_active: boolean } | null;
+  };
+  const isAdmin = raw.department?.code === 'ADMIN' || raw.department?.code === 'GEN';
+
+  return {
+    ...raw,
+    department: raw.department
+      ? {
+          ...raw.department,
+          kind: isAdmin ? 'administrative' : 'academic_ug',
+          student_selectable: !isAdmin,
+          visible_to_students: !isAdmin,
+        }
+      : null,
+  };
 }
 
 /**
@@ -151,8 +202,7 @@ export async function fetchEquipmentCatalog({
       department:departments!equipment_department_id_fkey (
         id,
         name,
-        code,
-        visible_to_students
+        code
       )
     `,
       { count: 'exact' }
@@ -239,8 +289,7 @@ export async function fetchActiveEquipmentForDropdown(
       department:departments!equipment_department_id_fkey (
         id,
         name,
-        code,
-        visible_to_students
+        code
       )
     `
     )
@@ -292,8 +341,7 @@ export async function fetchDepartmentInventory({
       department:departments!equipment_department_id_fkey (
         id,
         name,
-        code,
-        visible_to_students
+        code
       )
     `,
       { count: 'exact' }

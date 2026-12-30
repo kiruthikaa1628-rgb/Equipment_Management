@@ -65,7 +65,7 @@ export type Equipment = {
 };
 
 export type EquipmentWithDepartment = Equipment & {
-  department: Pick<Department, 'id' | 'name' | 'code' | 'visible_to_students'> | null;
+  department: Pick<Department, 'id' | 'name' | 'code'> | null;
 };
 
 export type CatalogStatusRow = {
