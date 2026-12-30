@@ -27,8 +27,31 @@ export async function fetchActiveDepartments(): Promise<Department[]> {
     .eq('is_active', true)
     .order('name', { ascending: true });
 
-  if (error) throw error;
-  return data ?? [];
+  if (!error) {
+    return data ?? [];
+  }
+
+  // Fallback for projects still on 0002 schema before 0003_booking_and_fines.sql is run
+  const { data: basicData, error: basicError } = await supabase
+    .from('departments')
+    .select('id, name, code, is_active')
+    .eq('is_active', true)
+    .order('name', { ascending: true });
+
+  if (basicError) throw basicError;
+
+  return (basicData ?? []).map((row) => {
+    const isAdmin = row.code === 'ADMIN' || row.code === 'GEN';
+    return {
+      id: row.id,
+      name: row.name,
+      code: row.code,
+      kind: isAdmin ? 'administrative' : 'academic_ug',
+      student_selectable: !isAdmin,
+      visible_to_students: !isAdmin,
+      is_active: row.is_active,
+    };
+  });
 }
 
 /**
