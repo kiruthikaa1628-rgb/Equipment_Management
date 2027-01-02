@@ -5,47 +5,60 @@
 -- Safe to re-run (uses ON CONFLICT DO NOTHING).
 -- =============================================================================
 
--- 1. KSRCE Departments (29 total)
--- to verify against ksrce.ac.in
+-- 1. KSRCE Departments (31 total; 15 enabled for students)
+-- Student-selectable & student-visible departments:
+--   AUTO, BME, CSE, CIVIL, CSD, IOT, CYS, ECE, EEE, MECH, IT, SFE, MCA, MBA, AIDS
 insert into public.departments (name, code, kind, student_selectable, visible_to_students, is_active)
 values
-  -- Academic (UG)
+  -- Academic (UG) — Student-selectable (13)
+  ('Automobile Engineering', 'AUTO', 'academic_ug', true, true, true),
+  ('Biomedical Engineering', 'BME', 'academic_ug', true, true, true),
   ('Computer Science and Engineering', 'CSE', 'academic_ug', true, true, true),
-  ('Information Technology', 'IT', 'academic_ug', true, true, true),
-  ('Artificial Intelligence and Data Science', 'AIDS', 'academic_ug', true, true, true),
-  ('Artificial Intelligence and Machine Learning', 'AIML', 'academic_ug', true, true, true),
-  ('Cyber Security', 'CYS', 'academic_ug', true, true, true),
-  ('Internet of Things', 'IOT', 'academic_ug', true, true, true),
+  ('Civil Engineering', 'CIVIL', 'academic_ug', true, true, true),
+  ('Computer Science and Design', 'CSD', 'academic_ug', true, true, true),
+  ('Computer Science and Engineering (IoT)', 'IOT', 'academic_ug', true, true, true),
+  ('Computer Science and Engineering (Cyber Security)', 'CYS', 'academic_ug', true, true, true),
   ('Electronics and Communication Engineering', 'ECE', 'academic_ug', true, true, true),
   ('Electrical and Electronics Engineering', 'EEE', 'academic_ug', true, true, true),
-  ('Electronics and Instrumentation Engineering', 'EIE', 'academic_ug', true, true, true),
   ('Mechanical Engineering', 'MECH', 'academic_ug', true, true, true),
-  ('Mechatronics Engineering', 'MECT', 'academic_ug', true, true, true),
-  ('Civil Engineering', 'CIVIL', 'academic_ug', true, true, true),
-  ('Biomedical Engineering', 'BME', 'academic_ug', true, true, true),
-  ('Robotics and Automation', 'RA', 'academic_ug', true, true, true),
-  ('Aeronautical Engineering', 'AERO', 'academic_ug', true, true, true),
-  ('Automobile Engineering', 'AUTO', 'academic_ug', true, true, true),
+  ('Information Technology', 'IT', 'academic_ug', true, true, true),
+  ('Safety and Fire Engineering', 'SFE', 'academic_ug', true, true, true),
+  ('Artificial Intelligence and Data Science', 'AIDS', 'academic_ug', true, true, true),
 
-  -- Postgraduate
-  ('Master of Business Administration', 'MBA', 'postgraduate', true, true, true),
+  -- Postgraduate — Student-selectable (2)
   ('Master of Computer Applications', 'MCA', 'postgraduate', true, true, true),
-  ('Construction Engineering and Management (M.E.)', 'CEM', 'postgraduate', true, true, true),
-  ('Structural Engineering (M.E.)', 'STRU', 'postgraduate', true, true, true),
-  ('VLSI Design (M.E.)', 'VLSI', 'postgraduate', true, true, true),
+  ('Master of Business Administration', 'MBA', 'postgraduate', true, true, true),
 
-  -- Science and Humanities
-  ('English', 'ENG', 'science_humanities', true, true, true),
-  ('Mathematics', 'MATHS', 'science_humanities', true, true, true),
-  ('Physics', 'PHY', 'science_humanities', true, true, true),
-  ('Chemistry', 'CHEM', 'science_humanities', true, true, true),
-  ('Tamil', 'TAM', 'science_humanities', true, true, true),
-  ('Physical Education', 'PED', 'science_humanities', true, true, true),
+  -- Other Academic (UG) — hidden from students
+  ('Artificial Intelligence and Machine Learning', 'AIML', 'academic_ug', false, false, true),
+  ('Electronics and Instrumentation Engineering', 'EIE', 'academic_ug', false, false, true),
+  ('Mechatronics Engineering', 'MECT', 'academic_ug', false, false, true),
+  ('Robotics and Automation', 'RA', 'academic_ug', false, false, true),
+  ('Aeronautical Engineering', 'AERO', 'academic_ug', false, false, true),
+
+  -- Other Postgraduate — hidden from students
+  ('Construction Engineering and Management (M.E.)', 'CEM', 'postgraduate', false, false, true),
+  ('Structural Engineering (M.E.)', 'STRU', 'postgraduate', false, false, true),
+  ('VLSI Design (M.E.)', 'VLSI', 'postgraduate', false, false, true),
+
+  -- Science and Humanities — hidden from students
+  ('English', 'ENG', 'science_humanities', false, false, true),
+  ('Mathematics', 'MATHS', 'science_humanities', false, false, true),
+  ('Physics', 'PHY', 'science_humanities', false, false, true),
+  ('Chemistry', 'CHEM', 'science_humanities', false, false, true),
+  ('Tamil', 'TAM', 'science_humanities', false, false, true),
+  ('Physical Education', 'PED', 'science_humanities', false, false, true),
 
   -- Administrative (staff only — hidden from student sign-up and student catalog)
   ('Administrative Office', 'ADMIN', 'administrative', false, false, true),
   ('General Administration', 'GEN', 'administrative', false, false, true)
-on conflict (code) do nothing;
+on conflict (code) do update
+set
+  name = excluded.name,
+  kind = excluded.kind,
+  student_selectable = excluded.student_selectable,
+  visible_to_students = excluded.visible_to_students,
+  is_active = excluded.is_active;
 
 -- 2. Department Admin Accounts Allowlist
 -- IMPORTANT: Create these users in Supabase Dashboard > Authentication > Users > Add user

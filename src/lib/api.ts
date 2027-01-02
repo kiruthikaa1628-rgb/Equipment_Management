@@ -18,6 +18,31 @@ import type {
 } from '../types/database';
 
 /**
+ * Department codes allowed for student accounts and student dashboard views.
+ */
+export const STUDENT_DEPARTMENT_CODES = new Set<string>([
+  'AUTO',
+  'BME',
+  'CSE',
+  'CIVIL',
+  'CSD',
+  'IOT',
+  'CYS',
+  'ECE',
+  'EEE',
+  'MECH',
+  'IT',
+  'SFE',
+  'MCA',
+  'MBA',
+  'AIDS',
+]);
+
+export function isStudentDepartmentCode(code: string): boolean {
+  return STUDENT_DEPARTMENT_CODES.has(code.toUpperCase());
+}
+
+/**
  * Fetches active departments (readable both before and after login).
  */
 export async function fetchActiveDepartments(): Promise<Department[]> {
@@ -42,13 +67,14 @@ export async function fetchActiveDepartments(): Promise<Department[]> {
 
   return (basicData ?? []).map((row) => {
     const isAdmin = row.code === 'ADMIN' || row.code === 'GEN';
+    const isStudentAllowed = isStudentDepartmentCode(row.code);
     return {
       id: row.id,
       name: row.name,
       code: row.code,
       kind: isAdmin ? 'administrative' : 'academic_ug',
-      student_selectable: !isAdmin,
-      visible_to_students: !isAdmin,
+      student_selectable: isStudentAllowed,
+      visible_to_students: isStudentAllowed,
       is_active: row.is_active,
     };
   });
@@ -124,6 +150,9 @@ export async function fetchProfileById(userId: string): Promise<ProfileWithDepar
     department: { id: string; name: string; code: string; is_active: boolean } | null;
   };
   const isAdmin = raw.department?.code === 'ADMIN' || raw.department?.code === 'GEN';
+  const isStudentAllowed = raw.department?.code
+    ? isStudentDepartmentCode(raw.department.code)
+    : false;
 
   return {
     ...raw,
@@ -131,8 +160,8 @@ export async function fetchProfileById(userId: string): Promise<ProfileWithDepar
       ? {
           ...raw.department,
           kind: isAdmin ? 'administrative' : 'academic_ug',
-          student_selectable: !isAdmin,
-          visible_to_students: !isAdmin,
+          student_selectable: isStudentAllowed,
+          visible_to_students: isStudentAllowed,
         }
       : null,
   };

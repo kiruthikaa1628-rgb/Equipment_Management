@@ -30,6 +30,7 @@ import {
   fetchActiveDepartments,
   fetchEquipmentCatalog,
   fetchMyBookings,
+  isStudentDepartmentCode,
 } from '../lib/api';
 import { formatDateIST, formatINR, getTodayDateIST } from '../lib/datetime';
 import { getFriendlyErrorMessage } from '../lib/errors';
@@ -70,7 +71,11 @@ export function UserDashboardPage() {
   useEffect(() => {
     void fetchActiveDepartments()
       .then((list) => {
-        setDepartments(isStudent ? list.filter((d) => d.visible_to_students) : list);
+        setDepartments(
+          isStudent
+            ? list.filter((d) => d.visible_to_students && isStudentDepartmentCode(d.code))
+            : list
+        );
       })
       .catch(() => undefined);
   }, [isStudent]);

@@ -10,7 +10,7 @@ import { Select } from '../components/ui/Select';
 import { FullPageLoader } from '../components/ui/Spinner';
 import { toast } from '../components/ui/Toast';
 import { useAuth } from '../hooks/useAuth';
-import { fetchActiveDepartments } from '../lib/api';
+import { fetchActiveDepartments, isStudentDepartmentCode } from '../lib/api';
 import { getFriendlyErrorMessage } from '../lib/errors';
 import type { Department, UserType } from '../types/database';
 
@@ -74,7 +74,7 @@ export function UserAuthPage() {
   const departmentOptions = useMemo(() => {
     const filtered =
       userType === 'student'
-        ? departments.filter((d) => d.student_selectable)
+        ? departments.filter((d) => d.student_selectable && isStudentDepartmentCode(d.code))
         : departments;
     return filtered.map((d) => ({ value: d.id, label: `${d.name} (${d.code})` }));
   }, [departments, userType]);
