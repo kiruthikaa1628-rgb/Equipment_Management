@@ -82,7 +82,6 @@ export const EQUIPMENT_CATEGORIES: { value: EquipmentCategory; label: string }[]
   { value: 'speaker', label: 'Speaker' },
   { value: 'microphone', label: 'Microphone' },
   { value: 'camera', label: 'Camera' },
-  { value: 'printer', label: 'Printer' },
   { value: 'whiteboard', label: 'Whiteboard' },
   { value: 'room', label: 'Room' },
   { value: 'instrument', label: 'Instrument' },

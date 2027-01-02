@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { getDepartmentBlockLabel } from '../../lib/blocks';
 import { getFriendlyErrorMessage } from '../../lib/errors';
 import type { ProfileWithDepartment } from '../../types/database';
 import { RoleBadge } from '../ui/Badge';
@@ -32,11 +33,15 @@ interface AppShellProps {
 
 export function getUserAffiliationLabel(profile: ProfileWithDepartment | null): string {
   if (!profile) return '';
+  const blockLabel = getDepartmentBlockLabel(profile.department?.code);
+  const withBlock = (text: string) => (blockLabel ? `${text} · ${blockLabel}` : text);
   if (profile.role === 'department') {
-    return profile.department?.code ? `Department Admin (${profile.department.code})` : 'Department Admin';
+    return profile.department?.code
+      ? withBlock(`Department Admin (${profile.department.code})`)
+      : 'Department Admin';
   }
   const typeLabel = profile.user_type === 'staff' ? 'Staff' : 'Student';
-  return profile.department?.name ? `${typeLabel}, ${profile.department.name}` : typeLabel;
+  return profile.department?.name ? withBlock(`${typeLabel}, ${profile.department.name}`) : typeLabel;
 }
 
 export function AppShell({ title, subtitle, headerAction, children }: AppShellProps) {
