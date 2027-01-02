@@ -244,21 +244,21 @@ export function UserDashboardPage() {
       {/* Campus Block Directory */}
       <section aria-labelledby="campus-blocks-heading" className="mb-8">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 id="campus-blocks-heading" className="text-lg font-bold text-slate-900">
+          <h2 id="campus-blocks-heading" className="text-lg font-bold text-brand-900">
             Campus Blocks (A–I)
           </h2>
-          <p className="text-xs text-slate-500">Department &amp; staff room locations</p>
+          <p className="text-xs font-medium text-amber-700">Department &amp; staff room locations</p>
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
           {CAMPUS_BLOCKS.map((item) => (
             <div
               key={item.block}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm"
+              className="rounded-xl border border-cream-300 border-t-2 border-t-amber-500 bg-white px-3 py-2.5 shadow-sm shadow-brand-900/5"
             >
-              <p className="text-xs font-bold uppercase tracking-wide text-brand-700">
+              <p className="text-xs font-bold uppercase tracking-wide text-brand-900">
                 {item.label}
               </p>
-              <p className="mt-1 text-xs leading-snug text-slate-700">
+              <p className="mt-1 text-xs leading-snug text-brand-700/85">
                 {item.departments.join(', ')}
               </p>
             </div>

@@ -218,8 +218,8 @@ export function BookingWorkspace({
     } else if (fromDate < todayIST) {
       errs.fromDate = 'Start date cannot be in the past.';
     }
-    if (!days || !Number.isInteger(daysNum) || daysNum < 1 || daysNum > 30) {
-      errs.days = 'Number of days must be between 1 and 30.';
+    if (!days || !Number.isInteger(daysNum) || daysNum < 1 || daysNum > 7) {
+      errs.days = 'Number of days must be between 1 and 7 (maximum 7 days per booking).';
     }
     const trimmedPurpose = purpose.trim();
     if (!trimmedPurpose) {
@@ -396,14 +396,14 @@ export function BookingWorkspace({
                     type="number"
                     name="days"
                     min={1}
-                    max={30}
+                    max={7}
                     step={1}
                     value={days}
                     onChange={(e) => setDays(e.target.value)}
                     error={fieldErrors.days}
                     disabled={hasUnpaidFines}
                     required
-                    hint="1 to 30 days"
+                    hint="1 to 7 days maximum per booking"
                   />
 
                   <Input
