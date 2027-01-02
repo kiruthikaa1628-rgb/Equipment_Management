@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#e8eef5"/>
+  <!-- Back wall -->
+  <rect x="0" y="0" width="800" height="295" fill="#f8fafc"/>
+  <!-- Floor -->
+  <polygon points="0,295 800,295 800,450 0,450" fill="#dbe3ec"/>
+  <!-- Side windows -->
+  <rect x="34" y="42" width="110" height="168" rx="6" fill="#dbeafe" stroke="#94a3b8" stroke-width="4"/>
+  <line x1="89" y1="42" x2="89" y2="210" stroke="#94a3b8" stroke-width="3"/>
+  <line x1="34" y1="126" x2="144" y2="126" stroke="#94a3b8" stroke-width="3"/>
+  <!-- Projection screen -->
+  <rect x="235" y="42" width="330" height="164" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="6"/>
+  <rect x="253" y="60" width="294" height="128" rx="4" fill="#eff6ff"/>
+  <line x1="278" y1="98" x2="462" y2="98" stroke="#60a5fa" stroke-width="6" stroke-linecap="round"/>
+  <line x1="278" y1="122" x2="510" y2="122" stroke="#bfdbfe" stroke-width="5" stroke-linecap="round"/>
+  <line x1="278" y1="142" x2="420" y2="142" stroke="#bfdbfe" stroke-width="5" stroke-linecap="round"/>
+  <!-- Front desk -->
+  <rect x="290" y="254" width="220" height="48" rx="6" fill="#64748b"/>
+  <rect x="282" y="246" width="236" height="12" rx="4" fill="#334155"/>
+  <!-- Student rows -->
+  <g fill="#475569">
+    <rect x="120" y="318" width="150" height="14" rx="4"/>
+    <rect x="325" y="318" width="150" height="14" rx="4"/>
+    <rect x="530" y="318" width="150" height="14" rx="4"/>
+    <rect x="92" y="372" width="175" height="18" rx="4"/>
+    <rect x="312" y="372" width="175" height="18" rx="4"/>
+    <rect x="532" y="372" width="175" height="18" rx="4"/>
+  </g>
+  <g fill="#1e293b">
+    <rect x="148" y="286" width="44" height="28" rx="3"/>
+    <rect x="206" y="286" width="44" height="28" rx="3"/>
+    <rect x="352" y="286" width="44" height="28" rx="3"/>
+    <rect x="410" y="286" width="44" height="28" rx="3"/>
+    <rect x="558" y="286" width="44" height="28" rx="3"/>
+    <rect x="616" y="286" width="44" height="28" rx="3"/>
+  </g>
+</svg>

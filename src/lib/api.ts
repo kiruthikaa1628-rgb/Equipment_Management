@@ -223,6 +223,8 @@ export async function fetchEquipmentCatalog({
       category,
       location,
       description,
+      image_url,
+      dimensions,
       total_quantity,
       default_damage_fine,
       late_fee_per_day,
@@ -310,6 +312,8 @@ export async function fetchActiveEquipmentForDropdown(
       category,
       location,
       description,
+      image_url,
+      dimensions,
       total_quantity,
       default_damage_fine,
       late_fee_per_day,
@@ -362,6 +366,8 @@ export async function fetchDepartmentInventory({
       category,
       location,
       description,
+      image_url,
+      dimensions,
       total_quantity,
       default_damage_fine,
       late_fee_per_day,
@@ -428,7 +434,7 @@ export async function fetchAllDepartmentEquipment(departmentId: string): Promise
   const { data, error } = await supabase
     .from('equipment')
     .select(
-      'id, department_id, name, code, category, location, description, total_quantity, default_damage_fine, late_fee_per_day, is_active, created_at'
+      'id, department_id, name, code, category, location, description, image_url, dimensions, total_quantity, default_damage_fine, late_fee_per_day, is_active, created_at'
     )
     .eq('department_id', departmentId)
     .order('name', { ascending: true })
@@ -710,6 +716,8 @@ export async function addEquipment(payload: EquipmentPayload): Promise<Equipment
     p_default_fine: payload.default_damage_fine,
     p_late_fee: payload.late_fee_per_day,
     p_is_active: payload.is_active,
+    p_image_url: payload.image_url?.trim() || null,
+    p_dimensions: payload.dimensions?.trim() || null,
   });
   if (error) throw error;
   return data;
@@ -727,6 +735,8 @@ export async function updateEquipment(id: string, payload: EquipmentPayload): Pr
     p_default_fine: payload.default_damage_fine,
     p_late_fee: payload.late_fee_per_day,
     p_is_active: payload.is_active,
+    p_image_url: payload.image_url?.trim() || null,
+    p_dimensions: payload.dimensions?.trim() || null,
   });
   if (error) throw error;
   return data;

@@ -11,6 +11,7 @@ import {
   MapPin,
   PackageCheck,
   PackageSearch,
+  Ruler,
   Search,
 } from 'lucide-react';
 import { AppShell, getUserAffiliationLabel } from '../components/layout/AppShell';
@@ -310,69 +311,101 @@ export function UserDashboardPage() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               {catalogItems.map((item) => (
-                <Card key={item.id} padding="md" className="flex flex-col justify-between gap-4">
-                  <div>
-                    <div className="mb-3 flex items-start justify-between gap-2">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-                        <EquipmentIcon category={item.category} />
+                <Card
+                  key={item.id}
+                  padding="none"
+                  className="overflow-hidden transition-shadow hover:shadow-md"
+                >
+                  <div className="flex flex-col sm:flex-row">
+                    {/* Landscape Equipment Image */}
+                    <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-slate-100 sm:aspect-auto sm:w-56 md:w-64">
+                      {item.image_url ? (
+                        <img
+                          src={item.image_url}
+                          alt={item.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-brand-50 text-brand-700">
+                          <EquipmentIcon category={item.category} />
+                        </div>
+                      )}
+                      <div className="absolute left-2.5 top-2.5">
+                        <EquipmentCategoryBadge category={item.category} />
                       </div>
-                      <EquipmentCategoryBadge category={item.category} />
                     </div>
 
-                    <h3 className="text-base font-semibold text-slate-900">{item.name}</h3>
-                    <p className="mt-0.5 font-mono text-xs font-semibold uppercase tracking-wide text-brand-700">
-                      {item.code}
-                    </p>
-
-                    <div className="mt-3 space-y-1.5 text-sm text-slate-600">
-                      <p className="flex items-center gap-1.5">
-                        <Building2 className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-                        <span className="truncate font-medium text-slate-800">
-                          {item.department?.name ?? 'Department'}{' '}
-                          {item.department?.code ? `(${item.department.code})` : ''}
-                        </span>
-                      </p>
-                      {item.location && (
-                        <p className="flex items-center gap-1.5">
-                          <MapPin className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-                          <span className="truncate">{item.location}</span>
+                    {/* Details */}
+                    <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-4">
+                      <div>
+                        <h3 className="truncate text-base font-semibold text-slate-900">
+                          {item.name}
+                        </h3>
+                        <p className="mt-0.5 font-mono text-xs font-semibold uppercase tracking-wide text-brand-700">
+                          {item.code}
                         </p>
-                      )}
-                      <p className="flex items-center gap-1.5">
-                        <Layers className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-                        <span>
-                          Total quantity: <strong className="text-slate-900">{item.total_quantity}</strong>
-                        </span>
-                      </p>
-                    </div>
 
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                          item.free_today > 0
-                            ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                            : 'border-amber-200 bg-amber-50 text-amber-800'
-                        }`}
-                      >
-                        {availableDate ? 'Available on date' : 'Available now'}: {item.free_today} /{' '}
-                        {item.total_quantity}
-                      </span>
+                        <div className="mt-2.5 space-y-1 text-sm text-slate-600">
+                          <p className="flex items-center gap-1.5">
+                            <Building2 className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                            <span className="truncate font-medium text-slate-800">
+                              {item.department?.name ?? 'Department'}{' '}
+                              {item.department?.code ? `(${item.department.code})` : ''}
+                            </span>
+                          </p>
+                          {item.dimensions && (
+                            <p className="flex items-center gap-1.5">
+                              <Ruler className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                              <span className="truncate text-xs font-medium text-slate-700">
+                                {item.dimensions}
+                              </span>
+                            </p>
+                          )}
+                          {item.location && (
+                            <p className="flex items-center gap-1.5">
+                              <MapPin className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                              <span className="truncate">{item.location}</span>
+                            </p>
+                          )}
+                          <p className="flex items-center gap-1.5">
+                            <Layers className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                            <span>
+                              Total quantity:{' '}
+                              <strong className="text-slate-900">{item.total_quantity}</strong>
+                            </span>
+                          </p>
+                        </div>
 
-                      {item.free_today === 0 && item.next_available_date && (
-                        <span className="text-xs font-medium text-slate-600">
-                          Next available: {formatDateIST(item.next_available_date)}
-                        </span>
-                      )}
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                              item.free_today > 0
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                                : 'border-amber-200 bg-amber-50 text-amber-800'
+                            }`}
+                          >
+                            {availableDate ? 'Available on date' : 'Available now'}: {item.free_today}{' '}
+                            / {item.total_quantity}
+                          </span>
+
+                          {item.free_today === 0 && item.next_available_date && (
+                            <span className="text-xs font-medium text-slate-600">
+                              Next available: {formatDateIST(item.next_available_date)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <Link to={`/user/bookings?equipment=${encodeURIComponent(item.id)}`}>
+                        <Button variant="secondary" fullWidth size="sm">
+                          Request
+                        </Button>
+                      </Link>
                     </div>
                   </div>
-
-                  <Link to={`/user/bookings?equipment=${encodeURIComponent(item.id)}`}>
-                    <Button variant="secondary" fullWidth>
-                      Request
-                    </Button>
-                  </Link>
                 </Card>
               ))}
             </div>

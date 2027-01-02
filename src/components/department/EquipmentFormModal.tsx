@@ -35,6 +35,8 @@ export function EquipmentFormModal({
   const [code, setCode] = useState('');
   const [category, setCategory] = useState<EquipmentCategory>('projector');
   const [location, setLocation] = useState('');
+  const [dimensions, setDimensions] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
   const [totalQuantity, setTotalQuantity] = useState('1');
   const [defaultFine, setDefaultFine] = useState('0');
   const [lateFee, setLateFee] = useState('0');
@@ -54,6 +56,8 @@ export function EquipmentFormModal({
       setCode(editingItem.code);
       setCategory(editingItem.category);
       setLocation(editingItem.location ?? '');
+      setDimensions(editingItem.dimensions ?? '');
+      setImageUrl(editingItem.image_url ?? '');
       setTotalQuantity(String(editingItem.total_quantity));
       setDefaultFine(String(editingItem.default_damage_fine ?? 0));
       setLateFee(String(editingItem.late_fee_per_day ?? 0));
@@ -64,6 +68,8 @@ export function EquipmentFormModal({
       setCode('');
       setCategory('projector');
       setLocation('');
+      setDimensions('');
+      setImageUrl('');
       setTotalQuantity('1');
       setDefaultFine('0');
       setLateFee('0');
@@ -117,6 +123,8 @@ export function EquipmentFormModal({
           category,
           location: location.trim() || null,
           description: description.trim() || null,
+          image_url: imageUrl.trim() || null,
+          dimensions: dimensions.trim() || null,
           total_quantity: qtyNum,
           default_damage_fine: fineNum,
           late_fee_per_day: lateNum,
@@ -197,6 +205,23 @@ export function EquipmentFormModal({
             placeholder="e.g. Block A, Room 101"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input
+            label="Dimensions (optional)"
+            name="dimensions"
+            placeholder="e.g. 302 × 234 × 82 mm · 2.5 kg"
+            value={dimensions}
+            onChange={(e) => setDimensions(e.target.value)}
+          />
+          <Input
+            label="Image URL (optional)"
+            name="imageUrl"
+            placeholder="e.g. /equipment/projector.jpg"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
           />
         </div>
 

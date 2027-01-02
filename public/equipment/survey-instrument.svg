@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#f4f6f9"/>
+  <ellipse cx="400" cy="400" rx="190" ry="18" fill="#e2e8f0"/>
+  <!-- Aluminum tripod -->
+  <line x1="382" y1="226" x2="264" y2="394" stroke="#94a3b8" stroke-width="14" stroke-linecap="round"/>
+  <line x1="418" y1="226" x2="536" y2="394" stroke="#94a3b8" stroke-width="14" stroke-linecap="round"/>
+  <line x1="400" y1="230" x2="400" y2="398" stroke="#64748b" stroke-width="12" stroke-linecap="round"/>
+  <!-- Tripod head -->
+  <rect x="352" y="208" width="96" height="22" rx="6" fill="#334155"/>
+  <!-- Total Station base -->
+  <rect x="364" y="184" width="72" height="24" rx="5" fill="#1e293b"/>
+  <!-- Yellow instrument body -->
+  <path d="M350 96c0-14 11-26 26-26h48c15 0 26 12 26 26v88H350V96z" fill="#eab308"/>
+  <rect x="374" y="54" width="52" height="18" rx="6" fill="#334155"/>
+  <rect x="366" y="92" width="68" height="74" rx="8" fill="#1e293b"/>
+  <!-- Telescope lens -->
+  <circle cx="400" cy="128" r="24" fill="#475569"/>
+  <circle cx="400" cy="128" r="15" fill="#0f172a"/>
+  <circle cx="395" cy="123" r="5" fill="#38bdf8" opacity="0.6"/>
+  <!-- Side keypad screen -->
+  <rect x="328" y="116" width="22" height="48" rx="4" fill="#0f172a"/>
+  <rect x="332" y="122" width="14" height="18" rx="2" fill="#22c55e" opacity="0.65"/>
+</svg>

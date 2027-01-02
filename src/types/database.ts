@@ -57,6 +57,8 @@ export type Equipment = {
   category: EquipmentCategory;
   location: string | null;
   description: string | null;
+  image_url: string | null;
+  dimensions: string | null;
   total_quantity: number;
   default_damage_fine: number;
   late_fee_per_day: number;
@@ -150,6 +152,8 @@ export type EquipmentPayload = {
   category: EquipmentCategory;
   location: string | null;
   description: string | null;
+  image_url: string | null;
+  dimensions: string | null;
   total_quantity: number;
   default_damage_fine: number;
   late_fee_per_day: number;
@@ -358,6 +362,8 @@ export type Database = {
           p_default_fine: number;
           p_late_fee: number;
           p_is_active: boolean;
+          p_image_url?: string | null;
+          p_dimensions?: string | null;
         };
         Returns: Equipment;
       };
@@ -373,6 +379,8 @@ export type Database = {
           p_default_fine: number;
           p_late_fee: number;
           p_is_active: boolean;
+          p_image_url?: string | null;
+          p_dimensions?: string | null;
         };
         Returns: Equipment;
       };
